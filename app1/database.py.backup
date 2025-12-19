@@ -1,0 +1,348 @@
+
+
+# from sqlalchemy import (
+#     create_engine,
+#     Column,
+#     String,
+#     Text,
+#     DateTime,
+#     Integer,
+#     Float,
+#     ForeignKey
+# )
+# from sqlalchemy.orm import declarative_base, sessionmaker, relationship
+# from datetime import datetime
+# import os
+# from dotenv import load_dotenv
+
+# load_dotenv()
+
+# # ==========================================================
+# # DATABASE CONFIG
+# # ==========================================================
+
+# DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./conversations.db")
+
+# # Detect if SQLite → enable special threading flag
+# if DATABASE_URL.startswith("sqlite"):
+#     engine = create_engine(
+#         DATABASE_URL,
+#         connect_args={"check_same_thread": False}
+#     )
+# else:
+#     engine = create_engine(DATABASE_URL)
+
+
+# SessionLocal = sessionmaker(
+#     autocommit=False,
+#     autoflush=False,
+#     bind=engine
+# )
+
+# Base = declarative_base()
+
+
+# # ==========================================================
+# # TABLE DEFINITIONS
+# # ==========================================================
+
+# class Conversation(Base):
+#     __tablename__ = "conversations"
+
+#     conversation_id = Column(String, primary_key=True, index=True)
+#     user_id = Column(String, index=True)
+#     title = Column(String, nullable=True)
+
+#     created_at = Column(DateTime, default=datetime.utcnow)
+#     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+#     messages = relationship(
+#         "Message",
+#         back_populates="conversation",
+#         cascade="all, delete-orphan"
+#     )
+
+#     summaries = relationship(
+#         "ConversationSummary",
+#         back_populates="conversation",
+#         cascade="all, delete-orphan"
+#     )
+
+#     def __repr__(self):
+#         return f"<Conversation id={self.conversation_id} user={self.user_id} updated={self.updated_at}>"
+
+
+# class Message(Base):
+#     __tablename__ = "messages"
+
+#     message_id = Column(String, primary_key=True, index=True)
+#     conversation_id = Column(String, ForeignKey("conversations.conversation_id"), index=True)
+#     role = Column(String)  # user / assistant / system
+#     content = Column(Text)
+#     timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+
+#     token_count = Column(Integer, default=0)
+
+#     conversation = relationship("Conversation", back_populates="messages")
+
+#     embedding = relationship(
+#         "MessageEmbedding",
+#         back_populates="message",
+#         uselist=False,
+#         cascade="all, delete-orphan"
+#     )
+
+#     def __repr__(self):
+#         return f"<Message id={self.message_id} role={self.role} tokens={self.token_count}>"
+
+
+# class MessageEmbedding(Base):
+#     __tablename__ = "message_embeddings"
+
+#     id = Column(Integer, primary_key=True, autoincrement=True)
+#     message_id = Column(String, ForeignKey("messages.message_id"), unique=True, index=True)
+#     embedding = Column(Text)  # JSON string of float list
+
+#     message = relationship("Message", back_populates="embedding")
+
+#     def __repr__(self):
+#         return f"<Embedding message_id={self.message_id}>"
+
+
+# class ConversationSummary(Base):
+#     __tablename__ = "conversation_summaries"
+
+#     id = Column(Integer, primary_key=True, autoincrement=True)
+#     conversation_id = Column(String, ForeignKey("conversations.conversation_id"), index=True)
+
+#     message_range_start = Column(Integer)
+#     message_range_end = Column(Integer)
+#     summary_text = Column(Text)
+
+#     created_at = Column(DateTime, default=datetime.utcnow)
+
+#     conversation = relationship("Conversation", back_populates="summaries")
+
+#     def __repr__(self):
+#         return f"<Summary conversation_id={self.conversation_id} range={self.message_range_start}-{self.message_range_end}>"
+
+
+# # ==========================================================
+# # INITIALIZATION HELPERS
+# # ==========================================================
+
+# def init_db():
+#     """
+#     Initialize tables. Should be called at app startup.
+#     """
+#     Base.metadata.create_all(bind=engine)
+
+
+# def get_db():
+#     """
+#     FastAPI dependency. Do NOT pass this to AgentService.
+#     """
+#     db = SessionLocal()
+#     try:
+#         yield db
+#     finally:
+#         db.close()
+
+from sqlalchemy import (
+    create_engine,
+    Column,
+    String,
+    Text,
+    DateTime,
+    Integer,
+    Float,
+    ForeignKey,
+    Index
+)
+from sqlalchemy.orm import declarative_base, sessionmaker, relationship
+from datetime import datetime
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# ==========================================================
+# DATABASE CONFIG WITH PERFORMANCE OPTIMIZATIONS
+# ==========================================================
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./conversations.db")
+
+# Detect if SQLite → enable special threading flag and optimizations
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(
+        DATABASE_URL,
+        connect_args={
+            "check_same_thread": False,
+            "timeout": 30  # Increase timeout for busy database
+        },
+        pool_size=10,
+        max_overflow=20,
+        pool_pre_ping=True,  # Verify connections before using
+        echo=False  # Set to True for SQL debugging
+    )
+else:
+    engine = create_engine(
+        DATABASE_URL,
+        pool_size=10,
+        max_overflow=20,
+        pool_pre_ping=True
+    )
+
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+Base = declarative_base()
+
+
+# ==========================================================
+# TABLE DEFINITIONS WITH INDEXES
+# ==========================================================
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    conversation_id = Column(String, primary_key=True, index=True)
+    user_id = Column(String, index=True)
+    title = Column(String, nullable=True)
+
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, index=True)
+
+    messages = relationship(
+        "Message",
+        back_populates="conversation",
+        cascade="all, delete-orphan"
+    )
+
+    summaries = relationship(
+        "ConversationSummary",
+        back_populates="conversation",
+        cascade="all, delete-orphan"
+    )
+    
+    # Add composite index for common queries
+    __table_args__ = (
+        Index('idx_user_updated', 'user_id', 'updated_at'),
+    )
+
+    def __repr__(self):
+        return f"<Conversation id={self.conversation_id} user={self.user_id} updated={self.updated_at}>"
+
+
+class Message(Base):
+    __tablename__ = "messages"
+
+    message_id = Column(String, primary_key=True, index=True)
+    conversation_id = Column(String, ForeignKey("conversations.conversation_id"), index=True)
+    role = Column(String, index=True)  # user / assistant / system
+    content = Column(Text)
+    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+
+    token_count = Column(Integer, default=0)
+
+    conversation = relationship("Conversation", back_populates="messages")
+
+    embedding = relationship(
+        "MessageEmbedding",
+        back_populates="message",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
+    
+    # Composite index for common queries
+    __table_args__ = (
+        Index('idx_conv_timestamp', 'conversation_id', 'timestamp'),
+        Index('idx_conv_role_timestamp', 'conversation_id', 'role', 'timestamp'),
+    )
+
+    def __repr__(self):
+        return f"<Message id={self.message_id} role={self.role} tokens={self.token_count}>"
+
+
+class MessageEmbedding(Base):
+    __tablename__ = "message_embeddings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    message_id = Column(String, ForeignKey("messages.message_id"), unique=True, index=True)
+    embedding = Column(Text)  # JSON string of float list
+
+    message = relationship("Message", back_populates="embedding")
+
+    def __repr__(self):
+        return f"<Embedding message_id={self.message_id}>"
+
+
+class ConversationSummary(Base):
+    __tablename__ = "conversation_summaries"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    conversation_id = Column(String, ForeignKey("conversations.conversation_id"), index=True)
+
+    message_range_start = Column(Integer)
+    message_range_end = Column(Integer)
+    summary_text = Column(Text)
+
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+    conversation = relationship("Conversation", back_populates="summaries")
+    
+    # Index for finding latest summary
+    __table_args__ = (
+        Index('idx_conv_created', 'conversation_id', 'created_at'),
+    )
+
+    def __repr__(self):
+        return f"<Summary conversation_id={self.conversation_id} range={self.message_range_start}-{self.message_range_end}>"
+
+
+# ==========================================================
+# INITIALIZATION HELPERS
+# ==========================================================
+
+def init_db():
+    """
+    Initialize tables. Should be called at app startup.
+    Creates indexes automatically.
+    """
+    Base.metadata.create_all(bind=engine)
+    
+    # For SQLite, enable some performance pragmas
+    if DATABASE_URL.startswith("sqlite"):
+        with engine.connect() as conn:
+            conn.execute("PRAGMA journal_mode=WAL")  # Write-Ahead Logging
+            conn.execute("PRAGMA synchronous=NORMAL")  # Faster commits
+            conn.execute("PRAGMA cache_size=10000")  # Larger cache
+            conn.execute("PRAGMA temp_store=MEMORY")  # In-memory temp tables
+            conn.commit()
+
+
+def get_db():
+    """
+    FastAPI dependency. Do NOT pass this to AgentService.
+    """
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def optimize_database():
+    """
+    Run database optimization (vacuum, analyze).
+    Call this periodically in production.
+    """
+    if DATABASE_URL.startswith("sqlite"):
+        with engine.connect() as conn:
+            conn.execute("VACUUM")
+            conn.execute("ANALYZE")
+            conn.commit()

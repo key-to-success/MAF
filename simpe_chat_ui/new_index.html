@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Chat UI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* LOGIN SCREEN */
+        #login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-box h2 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: #333;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-box input::placeholder {
+            color: #999;
+        }
+
+        #login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #login-btn:active {
+            transform: translateY(0);
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .switch-auth {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .switch-auth a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .switch-auth a:hover {
+            text-decoration: underline;
+        }
+
+        .info-text {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* MAIN CHAT UI */
+        #chat-screen {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #chat-screen.hidden {
+            display: none !important;
+        }
+
+        #login-screen.hidden {
+            display: none !important;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .new-chat-btn:active {
+            transform: translateY(0);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            background: #f8f9fa;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-details .username {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .user-details .status {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .logout-btn {
+            padding: 6px 12px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .small-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .small-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .conversation-list {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+            padding: 8px;
+        }
+
+        .conversation-list li {
+            padding: 14px 16px;
+            margin-bottom: 4px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #555;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .conversation-list li:hover {
+            background: #f0f2f5;
+        }
+
+        .conversation-list li.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .conversation-list li span {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            opacity: 0.7;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+            background: rgba(231, 76, 60, 1);
+        }
+
+        .conversation-list li.active .delete-btn {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .conversation-list li.active .delete-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .loading, .empty, .error {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        /* CHAT AREA */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .chat-window {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+
+        #messages {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            animation: messageSlide 0.3s ease;
+            word-wrap: break-word;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg.user-msg {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .msg.bot-msg {
+            align-self: flex-start;
+            background: white;
+            color: #2d3748;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            line-height: 1.7;
+        }
+
+        .msg.bot-msg p {
+            margin: 0 0 12px 0;
+        }
+
+        .msg.bot-msg p:last-child {
+            margin-bottom: 0;
+        }
+
+        .msg.bot-msg strong {
+            font-weight: 600;
+            color: #1a202c;
+        }
+
+        .msg.bot-msg code {
+            background: #f7fafc;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            color: #e53e3e;
+        }
+
+        .msg.bot-msg ul, .msg.bot-msg ol {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .msg.bot-msg li {
+            margin: 4px 0;
+        }
+
+        .msg.error-msg {
+            align-self: center;
+            background: #fee;
+            color: #e74c3c;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        /* INPUT AREA */
+        .input-area {
+            padding: 20px 24px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 12px;
+            background: white;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #999;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            color: #667eea;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            color: #666;
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 24px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            transition: all 0.3s ease;
+            line-height: 1.5;
+        }
+
+        #message-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        #message-input::placeholder {
+            color: #999;
+        }
+
+        #send-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        #send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        #send-btn:active {
+            transform: translateY(0);
+        }
+
+        #send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+    <div class="login-box">
+        <h2>Welcome Back</h2>
+        <input id="login-username" placeholder="Username" autocomplete="username">
+        <input id="login-password" placeholder="Password" type="password" autocomplete="current-password">
+        <button id="login-btn">Login</button>
+        <div id="login-error" class="error"></div>
+        <div class="info-text">
+            💡 First time? Create a user in your database first or add a /register endpoint
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CHAT UI -->
+<div id="chat-screen" class="hidden">
+    <div class="sidebar">
+        <div class="user-info">
+            <div class="user-avatar" id="user-avatar">A</div>
+            <div class="user-details">
+                <div class="username" id="username-display">Admin</div>
+                <div class="status">Online</div>
+            </div>
+            <button class="logout-btn" id="logout-btn">Logout</button>
+        </div>
+        
+        <div class="sidebar-header">
+            <h2>Conversations</h2>
+            <button class="new-chat-btn" id="new-chat-btn">
+                <span>+</span> New Chat
+            </button>
+        </div>
+        <ul id="conversation-list" class="conversation-list"></ul>
+    </div>
+
+    <div class="chat-area">
+        <div id="chat-window" class="chat-window">
+            <div id="messages">
+                <div class="empty-state">
+                    <h3>👋 Welcome!</h3>
+                    <p>Start a conversation by typing a message below</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <textarea id="message-input" placeholder="Type your message..." rows="1"></textarea>
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ================================================================
+// CONFIG
+// ================================================================
+const BASE_URL = "http://localhost:8000";
+
+let currentUser = null;
+let currentConversationId = null;
+
+// DOM elements
+const loginScreen = document.getElementById("login-screen");
+const chatScreen = document.getElementById("chat-screen");
+
+const loginBtn = document.getElementById("login-btn");
+const loginError = document.getElementById("login-error");
+const logoutBtn = document.getElementById("logout-btn");
+const newChatBtn = document.getElementById("new-chat-btn");
+
+const convList = document.getElementById("conversation-list");
+const messagesDiv = document.getElementById("messages");
+
+const sendBtn = document.getElementById("send-btn");
+const messageInput = document.getElementById("message-input");
+
+const usernameDisplay = document.getElementById("username-display");
+const userAvatar = document.getElementById("user-avatar");
+
+
+// ================================================================
+// INIT APP
+// ================================================================
+window.onload = () => {
+    console.log("App initialized");
+    
+    const storedUser = sessionStorage.getItem("user_id");
+    console.log("Stored user:", storedUser);
+
+    if (storedUser) {
+        currentUser = storedUser;
+        updateUserDisplay(currentUser);
+        console.log("Auto-logging in with stored user");
+        showChatUI();
+        loadConversations();
+    } else {
+        console.log("No stored user, showing login screen");
+    }
+};
+
+
+// ================================================================
+// LOGIN
+// ================================================================
+loginBtn.onclick = async () => {
+    const username = document.getElementById("login-username").value.trim();
+    const password = document.getElementById("login-password").value.trim();
+
+    loginError.innerText = "";
+
+    if (!username || !password) {
+        loginError.innerText = "Please enter username and password.";
+        return;
+    }
+
+    // Disable button during login
+    loginBtn.disabled = true;
+    loginBtn.innerText = "Logging in...";
+
+    try {
+        console.log("Attempting login to:", `${BASE_URL}/login`);
+        
+        const res = await fetch(`${BASE_URL}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
+
+        console.log("Response status:", res.status);
+        const data = await res.json();
+        console.log("Response data:", data);
+
+        if (!res.ok) {
+            loginError.innerText = data.detail || "Invalid login details.";
+            return;
+        }
+
+        currentUser = data.user_id;
+        sessionStorage.setItem("user_id", currentUser);
+
+        // Update UI with username
+        updateUserDisplay(currentUser);
+
+        console.log("Login successful, user:", currentUser);
+        showChatUI();
+        loadConversations();
+
+    } catch (err) {
+        console.error("Login error:", err);
+        loginError.innerText = "Cannot connect to server. Is it running on port 8000?";
+    } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerText = "Login";
+    }
+};
+
+// Allow Enter key to login
+document.getElementById("login-username").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        loginBtn.click();
+    }
+});
+
+document.getElementById("login-password").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        loginBtn.click();
+    }
+});
+
+
+// ================================================================
+// UI HELPERS
+// ================================================================
+function updateUserDisplay(username) {
+    usernameDisplay.innerText = username.charAt(0).toUpperCase() + username.slice(1);
+    userAvatar.innerText = username.charAt(0).toUpperCase();
+}
+
+function showChatUI() {
+    console.log("Switching to chat UI...");
+    loginScreen.style.display = "none";
+    chatScreen.style.display = "flex";
+    chatScreen.classList.remove("hidden");
+    console.log("Chat UI displayed");
+}
+
+function clearChatWindow() {
+    messagesDiv.innerHTML = '<div class="empty-state"><h3>👋 Welcome!</h3><p>Start a conversation by typing a message below</p></div>';
+}
+
+// ================================================================
+// LOGOUT
+// ================================================================
+logoutBtn.onclick = () => {
+    if (confirm("Are you sure you want to logout?")) {
+        sessionStorage.removeItem("user_id");
+        currentUser = null;
+        currentConversationId = null;
+        
+        // Reset UI
+        chatScreen.style.display = "none";
+        chatScreen.classList.add("hidden");
+        loginScreen.style.display = "flex";
+        
+        // Clear inputs
+        document.getElementById("login-username").value = "";
+        document.getElementById("login-password").value = "";
+        loginError.innerText = "";
+        
+        console.log("Logged out successfully");
+    }
+};
+
+
+// ================================================================
+// LOAD CONVERSATIONS
+// ================================================================
+async function loadConversations() {
+    console.log("Loading conversations for user:", currentUser);
+    convList.innerHTML = "<li class='loading'>Loading...</li>";
+
+    try {
+        const url = `${BASE_URL}/conversations/${currentUser}`;
+        console.log("Fetching from:", url);
+        
+        const res = await fetch(url);
+        console.log("Conversations response status:", res.status);
+        
+        const data = await res.json();
+        console.log("Conversations data:", data);
+
+        convList.innerHTML = "";
+
+        if (!data.conversations || data.conversations.length === 0) {
+            convList.innerHTML = "<li class='empty'>No conversations yet</li>";
+            return;
+        }
+
+        data.conversations.forEach(conv => {
+            const li = document.createElement("li");
+            li.className = (conv.conversation_id === currentConversationId)
+                ? "active"
+                : "";
+
+            const span = document.createElement("span");
+            span.innerText = conv.title || "New Conversation";
+            span.onclick = () => openConversation(conv.conversation_id);
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.innerText = "✕";
+            deleteBtn.onclick = (e) => deleteConversation(conv.conversation_id, e);
+
+            li.appendChild(span);
+            li.appendChild(deleteBtn);
+            convList.appendChild(li);
+        });
+
+        console.log(`Loaded ${data.conversations.length} conversations`);
+
+    } catch (err) {
+        console.error("Failed to load conversations:", err);
+        convList.innerHTML = "<li class='error'>Failed to load</li>";
+    }
+}
+
+
+// ================================================================
+// OPEN A CONVERSATION (show history)
+// ================================================================
+async function openConversation(conversationId) {
+    currentConversationId = conversationId;
+    messagesDiv.innerHTML = "";
+
+    // refresh UI highlight
+    loadConversations();
+
+    try {
+        const res = await fetch(`${BASE_URL}/history/${conversationId}?limit=100`);
+        const data = await res.json();
+
+        messagesDiv.innerHTML = "";
+
+        if (data.messages && data.messages.length > 0) {
+            data.messages.forEach(msg => {
+                const div = document.createElement("div");
+                div.className = msg.role === "user" ? "msg user-msg" : "msg bot-msg";
+                div.innerText = msg.content;
+                messagesDiv.appendChild(div);
+            });
+        }
+
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        messageInput.focus();
+
+    } catch (err) {
+        console.error("Failed to load history:", err);
+    }
+}
+
+
+// ================================================================
+// NEW CHAT BUTTON - Clear current conversation, don't create yet
+// ================================================================
+newChatBtn.onclick = () => {
+    console.log("Starting new chat...");
+    
+    // Clear current conversation ID (don't create a new one yet)
+    currentConversationId = null;
+    
+    // Clear the chat window
+    clearChatWindow();
+    
+    // Remove active state from all conversations
+    loadConversations();
+    
+    // Focus on input
+    messageInput.focus();
+    
+    console.log("Ready for new chat. Conversation will be created on first message.");
+};
+
+
+// ================================================================
+// SEND MESSAGE (Auto-create conversation if needed)
+// ================================================================
+sendBtn.onclick = sendMessage;
+messageInput.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+async function sendMessage() {
+    const text = messageInput.value.trim();
+    if (!text) {
+        return;
+    }
+
+    messageInput.value = "";
+    sendBtn.disabled = true;
+
+    // Remove empty state if present
+    const emptyState = messagesDiv.querySelector('.empty-state');
+    if (emptyState) {
+        emptyState.remove();
+    }
+
+    // If no conversation exists, create one automatically
+    if (!currentConversationId) {
+        console.log("No active conversation, creating new one...");
+        
+        try {
+            const res = await fetch(`${BASE_URL}/conversations`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    user_id: currentUser,
+                    title: text.substring(0, 50) + (text.length > 50 ? "..." : "")
+                })
+            });
+
+            const data = await res.json();
+            currentConversationId = data.conversation_id;
+            console.log("Created conversation:", currentConversationId);
+
+        } catch (err) {
+            console.error("Failed to create conversation:", err);
+            alert("Failed to create conversation. Please try again.");
+            sendBtn.disabled = false;
+            messageInput.value = text;
+            return;
+        }
+    }
+
+    // Add user message to UI instantly
+    const userDiv = document.createElement("div");
+    userDiv.className = "msg user-msg";
+    userDiv.innerText = text;
+    messagesDiv.appendChild(userDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    try {
+        console.log("Sending message to:", `${BASE_URL}/message`);
+        console.log("Payload:", { conversation_id: currentConversationId, message: text });
+        
+        const res = await fetch(`${BASE_URL}/message`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                conversation_id: currentConversationId,
+                message: text
+            })
+        });
+
+        console.log("Message response status:", res.status);
+        const data = await res.json();
+        console.log("Message response data:", data);
+
+        if (!res.ok) {
+            throw new Error(data.detail || "Failed to send message");
+        }
+
+        // Show assistant reply
+        const botDiv = document.createElement("div");
+        botDiv.className = "msg bot-msg";
+        
+        // Handle markdown-style formatting
+        let assistantText = data.assistant_message || "No response";
+        
+        // Simple markdown parsing for better display
+        assistantText = assistantText
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // Bold
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')              // Italic
+            .replace(/`(.*?)`/g, '<code>$1</code>')            // Inline code
+            .replace(/\n\n/g, '</p><p>')                       // Paragraphs
+            .replace(/\n/g, '<br>');                           // Line breaks
+        
+        botDiv.innerHTML = '<p>' + assistantText + '</p>';
+        messagesDiv.appendChild(botDiv);
+
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        // Update conversation list (title may have changed)
+        loadConversations();
+
+    } catch (err) {
+        console.error("Message send error:", err);
+        const errorDiv = document.createElement("div");
+        errorDiv.className = "msg error-msg";
+        errorDiv.innerText = "Failed to send message. Check console for details.";
+        messagesDiv.appendChild(errorDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    } finally {
+        sendBtn.disabled = false;
+        messageInput.focus();
+    }
+}
+
+
+// ================================================================
+// DELETE CONVERSATION
+// ================================================================
+async function deleteConversation(conversationId, event) {
+    event.stopPropagation();
+
+    if (!confirm("Delete this conversation?")) return;
+
+    try {
+        const res = await fetch(`${BASE_URL}/conversations/${conversationId}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                user_id: currentUser
+            })
+        });
+
+        if (!res.ok) {
+            throw new Error("Delete failed");
+        }
+
+        if (conversationId === currentConversationId) {
+            currentConversationId = null;
+            clearChatWindow();
+        }
+
+        loadConversations();
+
+    } catch (err) {
+        console.error("Failed to delete conversation:", err);
+        alert("Failed to delete conversation.");
+    }
+}
+</script>
+
+</body>
+</html>

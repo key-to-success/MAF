@@ -1,0 +1,18 @@
+# Core Dependencies
+openai
+sentence-transformers
+python-dotenv
+
+# Database (SQLite - built-in with Python)
+sqlalchemy
+
+# API Framework
+fastapi
+uvicorn
+pydantic
+
+# Utilities
+numpy
+tiktoken
+
+python-jose[cryptography]

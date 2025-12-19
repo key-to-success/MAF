@@ -1,0 +1,92 @@
+# ==========================
+# Python Bytecode / Cache
+# ==========================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==========================
+# Virtual Environments
+# ==========================
+my_env/
+venv/
+env/
+ENV/
+.venv/
+
+# ==========================
+# Environment Variables
+# ==========================
+.env
+.env.*
+*.env
+
+# ==========================
+# Build / Distribution
+# ==========================
+build/
+dist/
+develop-eggs/
+eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==========================
+# Packaging / Installer Logs
+# ==========================
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ==========================
+# Unit Test / Coverage Reports
+# ==========================
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# ==========================
+# IDE / Editor Files
+# ==========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+
+# ==========================
+# OS Files
+# ==========================
+.DS_Store
+Thumbs.db
+
+# ==========================
+# Jupyter Notebook
+# ==========================
+.ipynb_checkpoints/
+
+# ==========================
+# Logs
+# ==========================
+*.log
+
+
+# ==========================
+# Virtual Environments
+# ==========================
+my_env/
+My_env/
+MY_ENV/
+
+venv/
+env/
+ENV/
+.venv/
